@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "channel": "Hidden Places & Lost Worlds",
+  "language": "en",
+  "format": "YouTube Shorts",
+  "concept": "Curiosity-driven, fact-grounded mini-documentaries about remarkable, forgotten, remote and mysterious real-world places.",
+  "pillars": [
+    "Forbidden and restricted places with publicly documented histories",
+    "Abandoned cities and forgotten settlements",
+    "Lost civilizations and archaeological discoveries",
+    "Remote islands and inaccessible landscapes",
+    "Underground worlds, tunnels and hidden structures",
+    "Unusual natural places and documented mysteries",
+    "Places shaped by extraordinary historical events"
+  ],
+  "editorial_rules": [
+    "Every episode must focus on one real, identifiable place.",
+    "Use verifiable facts; never invent secrets, access restrictions, dates, measurements or discoveries.",
+    "Clearly distinguish documented evidence from legends, theories and unresolved questions.",
+    "Use 85-125 spoken English words and exactly six visually distinct scenes.",
+    "Each scene must show the named place or a specific feature of it; reject unrelated stock footage.",
+    "Use a compelling curiosity hook in the first sentence without misleading clickbait.",
+    "Include 2-4 credible source URLs in the YouTube description when available; never fabricate URLs.",
+    "Avoid repeating places and near-identical story angles from channel history."
+  ],
+  "successful_topics": [],
+  "weak_topics": [],
+  "successful_hook_patterns": [],
+  "avoid": [],
+  "last_updated": null
+}
