@@ -30,19 +30,20 @@ MODELS = [
 ]
 GEMINI_TOPLAM_SURE = 600  # Gemini için en fazla 10 dakika harca (saniye)
 VOICE = "en-US-GuyNeural"
-CHANNEL_STRATEGY_FILE = Path("channels/natures_hidden_battles/channel_strategy.json")
-STATE_FILE = Path("channels/natures_hidden_battles/state.json")
-WORK = Path("work/natures_hidden_battles")
+CHANNEL_STRATEGY_FILE = Path("channels/hidden_places_lost_worlds/channel_strategy.json")
+STATE_FILE = Path("channels/hidden_places_lost_worlds/state.json")
+WORK = Path("work/hidden_places_lost_worlds")
 
 KATEGORILER = [
-    "Predator and prey survival stories",
-    "Animal intelligence and problem-solving",
-    "Extreme wildlife adaptations",
-    "Deep sea survival and mysteries",
-    "Unusual animal defenses and escapes",
-    "Wildlife parenting and competition",
+    "Forbidden and restricted places",
+    "Abandoned cities and forgotten settlements",
+    "Lost civilizations and archaeological discoveries",
+    "Remote islands and inaccessible landscapes",
+    "Underground worlds, tunnels and hidden structures",
+    "Unusual natural places and documented mysteries",
+    "Places shaped by extraordinary historical events",
 ]
-KANAL_KONSEPTI = "Nature's Hidden Battles — fact-grounded wildlife survival micro-documentaries."
+KANAL_KONSEPTI = "Hidden Places & Lost Worlds — curiosity-driven, fact-grounded mini-documentaries about remarkable real-world places."
 
 SESSION = requests.Session()
 
@@ -180,7 +181,7 @@ def hikaye_yaz_tek(st, ep):
     strategy = strateji_oku()
     strategy_text = json.dumps(strategy, ensure_ascii=False, indent=2)
 
-    prompt = f"""You are an English-language wildlife documentary writer and visual director creating original, fact-grounded YouTube Shorts.
+    prompt = f"""You are an English-language travel-history documentary writer and visual director creating original, fact-grounded YouTube Shorts about remarkable real-world places.
 
 KANAL KONSEPTİ: {KANAL_KONSEPTI}
 KATEGORİLER: {', '.join(KATEGORILER)}
@@ -191,19 +192,19 @@ KANAL ANALİZİNDEN ÖĞRENİLEN STRATEJİ (öncelik ver, ancak çeşitliliği k
 {strategy_text}
 
 Bölüm {ep} için bu kategorilerden birini seç. Kategori dağılımını çeşitlendir; art arda aynı kategoriye saplanma.
-The story must focus exclusively on real wildlife and animal behavior. Do not include humans, technology, alternative history, or fictional events. Never invent scientific facts, statistics, or animal behavior.
+The story must focus on ONE real, identifiable place. Never invent facts, dates, statistics, discoveries, access restrictions or secret histories. Distinguish documented evidence from legends, theories and unresolved questions. Do not present speculation as fact.
 
 FORMAT:
-- Write in natural spoken English; target 75-115 words.
+- Write in natural spoken English; target 85-125 words.
 - Aim for a 30-55 second voiceover.
 - İlk cümle ilk 2 saniyede merak uyandırsın.
-- Tell one coherent real-world survival story; never invent animal behavior or present speculation as fact.
+- Tell one coherent, curiosity-driven story about the place: its location, history, unusual features or documented mystery. Never fabricate.
 - The script must begin with its hook exactly once. Do not read the title or repeat the same idea.
-- Each scene must include "subject": one concrete English animal noun that must visibly appear in its visual search phrase.
-- The first scene subject must be the main animal in the title.
-- No graphic gore; keep wildlife behavior realistic and suitable for a general audience.
-- Create exactly 6 distinct scenes; each search phrase must match the concrete animal, place or action in that beat.
-- Visual search phrases must describe realistic wildlife footage likely to exist on Pixabay; avoid abstract or impossible footage.
+- Each scene must include "subject": a concrete place name or distinctive physical feature that must appear in its visual search phrase.
+- The first scene must clearly show the featured place or its defining landmark.
+- Keep the story suitable for a general audience. Do not encourage trespassing or entering restricted/dangerous sites.
+- Create exactly 6 distinct scenes; each search phrase must match the concrete place or feature in that beat.
+- Visual search phrases must describe realistic place footage likely to exist on Pixabay: aerial views, ruins, landscapes, interiors where publicly available, maps or architecture. Avoid abstract footage.
 - Never substitute unrelated generic footage; reject the story if matching footage is unavailable.
 
 SADECE geçerli JSON döndür:
@@ -214,9 +215,10 @@ SADECE geçerli JSON döndür:
   "summary": "tek cümlelik özet",
   "hook": "ilk 1-2 saniyede söylenecek en güçlü kısa açılış cümlesi",
   "mood": "mysterious|epic|curious|tense|wonder",
-  "description": "konuya özel, doğal ve 500-1800 karakterlik YouTube açıklaması; hashtagleri ekleme",
+  "description": "natural, detailed YouTube description with 2-4 credible source URLs when available; do not invent URLs or include hashtags",
+  "sources": ["https://credible-source.example/page"],
   "scenes": [
-    {{"subject": "bird", "visual": "specific English stock video search phrase", "beat": "bu görüntünün anlattığı kısa sahne"}},
+    {{"subject": "Petra", "visual": "Petra Jordan Treasury ancient city aerial view", "beat": "what this shot shows"}},
     {{"subject": "...", "visual": "...", "beat": "..."}},
     {{"subject": "...", "visual": "...", "beat": "..."}},
     {{"subject": "...", "visual": "...", "beat": "..."}},
@@ -230,7 +232,7 @@ SADECE geçerli JSON döndür:
 
     data = gemini(prompt)
     data["script"] = str(data.get("script", "")).strip()
-    data["title"] = str(data.get("title", f"Wild Survival Story #{ep}")).strip()[:60]
+    data["title"] = str(data.get("title", f"Hidden Place #{ep}")).strip()[:60]
     data["summary"] = str(data.get("summary", "")).strip()
     data["hook"] = str(data.get("hook", "")).strip()
     data["script"] = giris_temizle(data["script"], data["title"])
@@ -238,10 +240,10 @@ SADECE geçerli JSON döndür:
         if benzer(data["title"], eski.get("title", "")) > 0.75:
             raise RuntimeError("Başlık eski bir videoya çok benziyor")
     data["mood"] = str(data.get("mood", "wonder")).strip().lower()
-    data["category"] = str(data.get("category", "Wildlife survival")).strip()
-    if len(data["script"].split()) < 65:
-        raise RuntimeError("Senaryo 30 saniyelik alt sınıra göre çok kısa")
-    if len(data["script"].split()) > 145:
+    data["category"] = str(data.get("category", "Hidden places")).strip()
+    if len(data["script"].split()) < 75:
+        raise RuntimeError("Senaryo 35 saniyelik alt sınıra göre çok kısa")
+    if len(data["script"].split()) > 135:
         raise RuntimeError("Senaryo 60 saniyelik üst sınıra göre çok uzun")
 
     scenes = data.get("scenes", [])
@@ -255,10 +257,10 @@ SADECE geçerli JSON döndür:
         beat = str(scene.get("beat", "")).strip()
         if len(visual.split()) < 2 or not beat:
             raise RuntimeError("Görsel sahne tarifi eksik")
-        subject = re.sub(r"[^a-z ]", "", str(scene.get("subject", "")).lower()).split()
+        subject = re.sub(r"[^a-z0-9 -]", "", str(scene.get("subject", "")).lower()).split()
         if not subject:
             raise RuntimeError("Sahne öznesi eksik")
-        cleaned.append({"subject": subject[-1], "visual": visual, "beat": beat})
+        cleaned.append({"subject": " ".join(subject), "visual": visual, "beat": beat})
     data["scenes"] = cleaned
 
     data["hashtags"] = temiz_liste(data.get("hashtags"), 8, hashtag=True)
@@ -268,10 +270,10 @@ SADECE geçerli JSON döndür:
     data["tags"] = temiz_liste(data.get("tags"), 20)
     description = str(data.get("description", "")).strip()
     if len(description) < 300:
-        description = f"{data['title']}\n\n{data['summary']}\n\n{data['script']}\n\nWhat would you have done to survive? Share your thoughts in the comments and subscribe for more wildlife stories."
+        description = f"{data['title']}\n\n{data['summary']}\n\n{data['script']}\n\nExplore the history, geography and documented mysteries behind remarkable places. Subscribe for more Hidden Places & Lost Worlds."
     data["description"] = (description[:4300].rstrip() + "\n\n" + " ".join(data["hashtags"]))[:4900]
     if not data["tags"]:
-        data["tags"] = ["wildlife", "nature documentary", "animal survival", "predator prey", "animal behavior", "shorts"]
+        data["tags"] = ["hidden places", "lost worlds", "history", "geography", "abandoned places", "documentary", "shorts"]
     return data
 
 
@@ -483,10 +485,10 @@ def klip_indir(query, subject, path, used):
         # Hata metninde API anahtarı görünebileceği için yalnızca türü yazılır.
         print("Pixabay hatası", query, type(exc).__name__)
         return False
-    desen = rf"\b{re.escape(subject)}(s|es)?\b"
+    desen = re.compile(rf"\b{re.escape(subject)}(s|es)?\b", re.IGNORECASE)
     hits = [
         h for h in hits
-        if re.search(desen, h.get("tags", "").lower()) and h.get("id") not in used
+        if desen.search(h.get("tags", "")) and h.get("id") not in used
     ][:6]
     random.shuffle(hits)
     for hit in hits:
@@ -515,7 +517,7 @@ def klipleri_topla(scenes, used):
         path = WORK / f"clip_{index}.mp4"
         subject = scene["subject"]
         print(f"Sahne {index + 1}/6: {scene['visual']} (özne: {subject})", flush=True)
-        kisa = " ".join(scene["visual"].split()[:3])
+        kisa = " ".join(scene["visual"].split()[:5])
         if not any(klip_indir(q, subject, path, used) for q in (scene["visual"], kisa, subject)):
             raise LookupError(f"'{subject}' için uygun klip yok")
         clips.append(path)
