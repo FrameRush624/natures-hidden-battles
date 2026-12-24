@@ -1,6 +1,24 @@
 {
-  "episode": 0,
-  "history": [],
-  "used_clips": [],
-  "last_video_id": null
+  "episode": 1,
+  "history": [
+    {
+      "ep": 1,
+      "video_id": "cgV9xrkdIdw",
+      "title": "The Horned Lizard's Blood-Squirting Defense",
+      "summary": "The Texas horned lizard defends itself against predators by shooting streams of blood from its eyes.",
+      "category": "Unusual animal defenses and escapes",
+      "hook": "When a coyote closes in, the Texas horned lizard shoots high-pressure blood straight from its eyes.",
+      "mood": "tense",
+      "published_at": "2026-12-24"
+    }
+  ],
+  "used_clips": [
+    233037,
+    108771,
+    71321,
+    39992,
+    216527,
+    240847
+  ],
+  "last_video_id": "cgV9xrkdIdw"
 }
