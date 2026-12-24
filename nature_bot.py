@@ -18,7 +18,7 @@ import requests
 GEMINI_KEY = os.environ["GEMINI_API_KEY"]
 PIXABAY_KEY = os.environ["PIXABAY_API_KEY"]
 YOUTUBE_PRIVACY = "public"
-UPLOAD = os.environ.get("UPLOAD", "1").strip() == "1"
+UPLOAD = os.environ.get("UPLOAD", "0").strip() == "1"
 
 MODELS = [
     "gemini-3.5-flash-lite",
@@ -355,16 +355,37 @@ def kapak_yap(video, output):
 
 
 def youtube_baglan():
+    from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
 
+    required = ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN")
+    missing = [name for name in required if not os.environ.get(name, "").strip()]
+    if missing:
+        raise RuntimeError(
+            "YouTube OAuth ayarları eksik: " + ", ".join(missing)
+            + ". GitHub Actions Secrets adlarını ve workflow eşlemesini kontrol edin."
+        )
+
     credentials = Credentials(
         None,
-        refresh_token=os.environ["YT_REFRESH_TOKEN"],
+        refresh_token=os.environ["YT_REFRESH_TOKEN"].strip(),
         token_uri="https://oauth2.googleapis.com/token",
-        client_id=os.environ["YT_CLIENT_ID"],
-        client_secret=os.environ["YT_CLIENT_SECRET"],
+        client_id=os.environ["YT_CLIENT_ID"].strip(),
+        client_secret=os.environ["YT_CLIENT_SECRET"].strip(),
     )
+    try:
+        # OAuth hatasını video yükleme döngüsüne bırakma; burada açıkça doğrula.
+        credentials.refresh(Request())
+    except Exception as exc:
+        raise RuntimeError(
+            "YouTube OAuth doğrulaması başarısız. refresh_token bu OAuth "
+            "client_id/client_secret çiftiyle eşleşmiyor olabilir veya OAuth "
+            "istemcisi Google tarafından yetkilendirilmemiş olabilir. "
+            "Google Cloud Console'daki aynı OAuth istemcisinden yeni refresh token üretin. "
+            f"Google hata türü: {type(exc).__name__}: {exc}"
+        ) from exc
+
     return build("youtube", "v3", credentials=credentials)
 
 
