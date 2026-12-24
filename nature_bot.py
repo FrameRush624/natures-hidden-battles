@@ -203,7 +203,7 @@ FORMAT:
 - Each scene must include "subject": a concrete place name or distinctive physical feature that must appear in its visual search phrase.
 - The first scene must clearly show the featured place or its defining landmark.
 - Keep the story suitable for a general audience. Do not encourage trespassing or entering restricted/dangerous sites.
-- Create exactly 6 distinct scenes; each search phrase must match the concrete animal, place or action in that beat.
+- Create exactly 6 distinct scenes; each search phrase must match the concrete place or feature in that beat.
 - Visual search phrases must describe realistic place footage likely to exist on Pixabay: aerial views, ruins, landscapes, interiors where publicly available, maps or architecture. Avoid abstract footage.
 - Never substitute unrelated generic footage; reject the story if matching footage is unavailable.
 
@@ -232,7 +232,7 @@ SADECE geçerli JSON döndür:
 
     data = gemini(prompt)
     data["script"] = str(data.get("script", "")).strip()
-    data["title"] = str(data.get("title", f"Wild Survival Story #{ep}")).strip()[:60]
+    data["title"] = str(data.get("title", f"Hidden Place #{ep}")).strip()[:60]
     data["summary"] = str(data.get("summary", "")).strip()
     data["hook"] = str(data.get("hook", "")).strip()
     data["script"] = giris_temizle(data["script"], data["title"])
@@ -240,7 +240,7 @@ SADECE geçerli JSON döndür:
         if benzer(data["title"], eski.get("title", "")) > 0.75:
             raise RuntimeError("Başlık eski bir videoya çok benziyor")
     data["mood"] = str(data.get("mood", "wonder")).strip().lower()
-    data["category"] = str(data.get("category", "Wildlife survival")).strip()
+    data["category"] = str(data.get("category", "Hidden places")).strip()
     if len(data["script"].split()) < 75:
         raise RuntimeError("Senaryo 35 saniyelik alt sınıra göre çok kısa")
     if len(data["script"].split()) > 135:
@@ -485,7 +485,7 @@ def klip_indir(query, subject, path, used):
         # Hata metninde API anahtarı görünebileceği için yalnızca türü yazılır.
         print("Pixabay hatası", query, type(exc).__name__)
         return False
-    desen = rf"\b{re.escape(subject)}(s|es)?\b"
+    desen = re.compile(rf"\b{re.escape(subject)}(s|es)?\b", re.IGNORECASE)
     hits = [
         h for h in hits
         if desen.search(h.get("tags", "")) and h.get("id") not in used
