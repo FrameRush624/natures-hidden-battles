@@ -531,14 +531,15 @@ def video_yap(clips, audio, duration, subtitles, output, mood="wonder"):
     parts = []
     for index, clip in enumerate(clips):
         part = WORK / f"part_{index}.mp4"
-        # Her sahnede yavaş kamera yaklaşması ve hafif renk/kontrast düzenlemesi.
+        # Kadraja tüm görüntüyü sığdır; kırpmayı ve yapay yakınlaştırmayı önle.
+        # Yatay kliplerde boşlukları aynı görüntünün yumuşatılmış arka planı doldurur.
         motion_filter = (
-            "scale=1180:2100:force_original_aspect_ratio=increase,"
-            "crop=1180:2100,"
-            "zoompan=z='min(zoom+0.0007,1.07)':"
-            "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-            "d=1:s=1080x1920:fps=30,"
-            "eq=contrast=1.08:saturation=1.12:brightness=0.01,"
+            "split[bg][fg];"
+            "[bg]scale=1080:1920:force_original_aspect_ratio=increase,"
+            "crop=1080:1920,gblur=sigma=28,eq=brightness=-0.12:saturation=0.85[bg];"
+            "[fg]scale=1080:1920:force_original_aspect_ratio=decrease[fg];"
+            "[bg][fg]overlay=(W-w)/2:(H-h)/2,"
+            "eq=contrast=1.05:saturation=1.08:brightness=0.01,"
             "fps=30,setsar=1"
         )
         calistir([
