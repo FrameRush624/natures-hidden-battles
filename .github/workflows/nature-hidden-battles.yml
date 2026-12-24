@@ -40,6 +40,17 @@ jobs:
           pip install -r requirements.txt
       - name: Validate Python syntax
         run: python -m py_compile nature_bot.py
+      - name: Validate YouTube secrets
+        if: ${{ inputs.publish }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          test -n "$YT_CLIENT_ID" || (echo "::error::YT_CLIENT_ID secret is missing or empty" && exit 1)
+          test -n "$YT_CLIENT_SECRET" || (echo "::error::YT_CLIENT_SECRET secret is missing or empty" && exit 1)
+          test -n "$YT_REFRESH_TOKEN" || (echo "::error::YT_REFRESH_TOKEN secret is missing or empty" && exit 1)
+          echo "YouTube OAuth secrets are present (values hidden)."
       - name: Generate video
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
