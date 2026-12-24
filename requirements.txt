@@ -1,1 +1,6 @@
-requests\nedge-tts\ngTTS\ngoogle-api-python-client\ngoogle-auth\ngoogle-auth-httplib2\n
+requests
+edge-tts
+gTTS
+google-api-python-client
+google-auth
+google-auth-httplib2
