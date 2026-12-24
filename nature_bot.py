@@ -472,7 +472,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 def klip_indir(query, subject, path, used):
-    """Etiketinde sahnenin öznesi geçen ve daha önce kullanılmamış klibi indirir."""
+    """Önce özne etiketini eşleştirir; sonuç yoksa Pixabay arama sonuçlarını kullanır."""
     try:
         response = SESSION.get(
             "https://pixabay.com/api/videos/",
@@ -485,13 +485,18 @@ def klip_indir(query, subject, path, used):
         # Hata metninde API anahtarı görünebileceği için yalnızca türü yazılır.
         print("Pixabay hatası", query, type(exc).__name__)
         return False
-    desen = re.compile(rf"\b{re.escape(subject)}(s|es)?\b", re.IGNORECASE)
-    hits = [
-        h for h in hits
-        if desen.search(h.get("tags", "")) and h.get("id") not in used
-    ][:6]
-    random.shuffle(hits)
-    for hit in hits:
+
+    # Pixabay etiketleri çoğu zaman yerin özel adını içermez (ör. Varosha,
+    # Kolmanskop). Önce tam özne eşleşmelerini dene; yoksa arama motorunun
+    # sorguyla bulduğu ilgili klipleri kullan. Sadece daha önce kullanılmamış
+    # sonuçları al.
+    desen = re.compile(rf"\\b{re.escape(subject)}(s|es)?\\b", re.IGNORECASE)
+    available = [h for h in hits if h.get("id") not in used]
+    exact = [h for h in available if desen.search(h.get("tags", ""))]
+    candidates = exact or available
+    random.shuffle(candidates)
+
+    for hit in candidates[:12]:
         videos = hit.get("videos", {})
         url = (videos.get("medium") or videos.get("small") or {}).get("url")
         if not url:
