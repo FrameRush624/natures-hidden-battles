@@ -1,8 +1,8 @@
-name: NHB Code Checks
+name: Hidden Places Code Checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, hidden-places-conversion]
   workflow_dispatch:
 
 permissions:
